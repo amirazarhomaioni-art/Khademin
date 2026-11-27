@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه جامع خادمان هیئت صاحب‌الزمان (عج)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for statistics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Vazirmatn Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        heyat: {
+                            50: '#fdf8f6',
+                            100: '#fbe8e6',
+                            500: '#c53030',
+                            600: '#9b2c2c',
+                            700: '#742a2a',
+                            800: '#63171b',
+                            900: '#4a1518',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Vazirmatn', sans-serif; }
+        .modal { transition: opacity 0.25s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-heyat-500 selection:text-white">
+
+    <!-- Top Bar with Jalali Date & Clock -->
+    <header class="bg-heyat-900 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center text-sm">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="bg-heyat-700 p-2 rounded-xl text-amber-400 shadow">
+                    <i class="fa-solid fa-mosque text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="header-site-title" class="font-bold text-lg tracking-wide">هیئت صاحب‌الزمان (عج)</h1>
+                    <p class="text-xs text-slate-300">سامانه جامع جذب و مدیریت خادمان</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-6 space-x-reverse mt-2 sm:mt-0">
+                <div class="flex items-center bg-heyat-800 px-3 py-1.5 rounded-lg border border-heyat-700">
+                    <i class="fa-regular fa-calendar-days ml-2 text-amber-400"></i>
+                    <span id="jalali-date-display">در حال بارگذاری تاریخ...</span>
+                </div>
+                <div class="flex items-center bg-heyat-800 px-3 py-1.5 rounded-lg border border-heyat-700">
+                    <i class="fa-regular fa-clock ml-2 text-amber-400"></i>
+                    <span id="live-clock-display" class="font-mono">00:00:00</span>
+                </div>
+                <button onclick="openLoginModal()" class="bg-amber-500 hover:bg-amber-600 text-heyat-900 font-bold px-4 py-1.5 rounded-lg transition shadow">
+                    <i class="fa-solid fa-user-shield ml-1"></i> ورود مدیران
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- Notification Banner / Toast -->
+        <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col space-y-2"></div>
+
+        <!-- VIEWS CONTAINER -->
+        <div id="view-container">
+            <!-- Default View: Public Home Page -->
+            <div id="public-home-view" class="space-y-8">
+                <!-- Replaced Hero Section with Clean Registration Portal Banner & Direct Registration Card -->
+                <div class="bg-gradient-to-r from-heyat-800 to-heyat-900 text-white rounded-3xl p-8 md:p-12 shadow-xl relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="absolute -left-10 -bottom-10 text-heyat-700/30 text-9xl pointer-events-none">
+                        <i class="fa-solid fa-hands-praying"></i>
+                    </div>
+                    <div class="relative z-10 max-w-2xl space-y-4">
+                        <span class="bg-amber-500 text-heyat-900 font-bold text-xs px-3 py-1 rounded-full uppercase">سامانه خادمین</span>
+                        <h2 id="home-hero-title" class="text-3xl md:text-4xl font-extrabold leading-tight">به جمع خادمان هیئت صاحب‌الزمان (عج) بپیوندید</h2>
+                        <p id="home-hero-subtitle" class="text-slate-200 text-sm md:text-base leading-relaxed">با افتخار آماده خدمت‌گزاری به ساحت مقدس اهل بیت علیهم‌السلام در بخش‌های مختلف هستیم. جهت ثبت‌نام و گزینش، از کادر روبه‌رو اقدام فرمایید.</p>
+                    </div>
+                    <div class="relative z-10 bg-white text-slate-800 p-6 rounded-2xl shadow-2xl w-full md:w-80 text-center border border-slate-100 flex flex-col items-center space-y-4">
+                        <div class="bg-heyat-50 text-heyat-700 w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+                            <i class="fa-solid fa-file-pen"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">ورود به بخش ثبت‌نام</h3>
+                            <p class="text-xs text-slate-500 mt-1">تکمیل فرم درخواست خادمی در دپارتمان‌های تخصصی</p>
+                        </div>
+                        <a href="#registration-section" onclick="switchPublicTab('register')" class="w-full bg-heyat-700 hover:bg-heyat-800 text-white font-bold py-3 px-4 rounded-xl shadow transition text-sm flex items-center justify-center">
+                            <i class="fa-solid fa-user-plus ml-2"></i> ثبت‌نام آنلاین خادمین
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Info Cards Grid: Events & In-Person Registration -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Upcoming Events Card -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center space-x-3 space-x-reverse mb-4">
+                                <div class="bg-amber-100 text-amber-600 p-3 rounded-xl text-lg">
+                                    <i class="fa-solid fa-calendar-star"></i>
+                                </div>
+                                <h3 id="events-card-title" class="text-xl font-bold text-slate-800">مناسبت‌های پیش رو</h3>
+                            </div>
+                            <div id="home-events-content" class="text-slate-600 space-y-3 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <p>• مراسم پرفیض دعای ندبه جمعه آینده ساعت ۷ صبح در حسینیه مرکزی</p>
+                                <p>• اجتماع بزرگ عزاداران در روز شهادت حضرت ولی عصر (عج)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- In-Person Registration Locations Card -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center space-x-3 space-x-reverse mb-4">
+                                <div class="bg-heyat-100 text-heyat-700 p-3 rounded-xl text-lg">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <h3 id="locations-card-title" class="text-xl font-bold text-slate-800">مکان‌های ثبت‌نام حضوری</h3>
+                            </div>
+                            <div id="home-locations-content" class="text-slate-600 space-y-3 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                <p>۱. دفتر مرکزی هیئت: خیابان شهدا، کوچه ۱۰، پلاک ۵ (همه‌روزه از ساعت ۱۶ الی ۲۰)</p>
+                                <p>۲. غرفه فرهنگی مسجد جامع شهر در ساعات اقامه نماز جماعت</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs inside Public View -->
+                <div class="flex border-b border-slate-200">
+                    <button onclick="switchPublicTab('register')" id="pub-tab-register" class="py-3 px-6 font-bold border-b-2 border-heyat-600 text-heyat-600 transition">فرم ثبت‌نام خادمین</button>
+                    <button onclick="switchPublicTab('reports')" id="pub-tab-reports" class="py-3 px-6 font-semibold text-slate-500 hover:text-slate-800 transition">گزارشات تایید شده فعالیت‌ها</button>
+                </div>
+
+                <!-- Tab Content 1: Registration Form -->
+                <div id="public-tab-register-content" class="bg-white rounded-2xl p-6 md:p-8 shadow-md border border-slate-100" id="registration-section">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="text-center mb-8">
+                            <h3 class="text-2xl font-bold text-slate-800">فرم درخواست خادمی در هیئت صاحب‌الزمان (عج)</h3>
+                            <p class="text-slate-500 text-sm mt-1">لطفاً اطلاعات خواسته شده را با دقت تکمیل فرمایید.</p>
+                        </div>
+                        <form id="khadem-registration-form" onsubmit="handleRegistrationSubmit(event)" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">نام و نام خانوادگی <span class="text-red-500">*</span></label>
+                                    <input type="text" id="reg-fullname" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">کد ملی (۱۰ رقم) <span class="text-red-500">*</span></label>
+                                    <input type="text" id="reg-nationalid" required maxlength="10" placeholder="مثال: 0012345678" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none transition">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">شماره تماس (موبایل) <span class="text-red-500">*</span></label>
+                                    <input type="tel" id="reg-phone" required placeholder="09123456789" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-700 mb-2">انتخاب زیرمجموعه / دپارتمان <span class="text-red-500">*</span></label>
+                                    <select id="reg-department" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none transition bg-white">
+                                        <option value="">انتخاب کنید...</option>
+                                        <option value="رسانه و فضای مجازی">رسانه و فضای مجازی</option>
+                                        <option value="آماد و پشتیبانی">آماد و پشتیبانی</option>
+                                        <option value="امور مالی">امور مالی</option>
+                                        <option value="نیروی انسانی">نیروی انسانی</option>
+                                        <option value="تزیینات">تزیینات</option>
+                                        <option value="فرهنگی و دکور">فرهنگی و دکور</option>
+                                        <option value="خادم">خادم</option>
+                                        <option value="انتظامات">انتظامات</option>
+                                        <option value="تهیه غذا">تهیه غذا</option>
+                                        <option value="نظافت">نظافت</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-2">آپلود عکس پرسنلی (۳ در ۴) <span class="text-red-500">*</span></label>
+                                <div class="flex items-center space-x-4 space-x-reverse">
+                                    <div class="w-24 h-32 border-2 border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden bg-slate-50 relative" id="photo-preview-box">
+                                        <span id="photo-placeholder-text" class="text-xs text-slate-400 text-center px-1">پیش‌نمایش عکس</span>
+                                        <img id="reg-photo-preview" src="" alt="" class="w-full h-full object-cover hidden">
+                                    </div>
+                                    <div class="flex-grow">
+                                        <input type="file" id="reg-photo-file" accept="image/*" required onchange="previewPhoto(event)" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-heyat-50 file:text-heyat-700 hover:file:bg-heyat-100 transition">
+                                        <p class="text-xs text-slate-400 mt-2">فرمت‌های مجاز: JPG, PNG. حداکثر حجم ۲ مگابایت.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pt-4 text-center">
+                                <button type="submit" class="bg-heyat-700 hover:bg-heyat-800 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg transition w-full md:w-auto">
+                                    <i class="fa-solid fa-paper-plane ml-2"></i> ثبت نهایی درخواست خادمی
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tab Content 2: Approved Reports List (No recruitment lists here!) -->
+                <div id="public-tab-reports-content" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md border border-slate-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h3 class="text-2xl font-bold text-slate-800">گزارش‌های تایید شده واحدها</h3>
+                                <p class="text-slate-500 text-sm mt-1">گزارش‌های رسمی و مصوب فعالیت‌های اجرایی و فرهنگی خادمان</p>
+                            </div>
+                            <div class="bg-heyat-50 text-heyat-700 px-4 py-2 rounded-xl text-sm font-semibold">
+                                <i class="fa-solid fa-circle-check ml-1"></i> تایید شده توسط ادمین اصلی
+                            </div>
+                        </div>
+                        <div id="public-approved-reports-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="bg-heyat-800 p-2 rounded-lg text-amber-400">
+                    <i class="fa-solid fa-mosque"></i>
+                </div>
+                <span id="footer-site-title" class="text-white font-bold">سامانه هیئت صاحب‌الزمان (عج)</span>
+            </div>
+            <p class="text-sm">تمامی حقوق محفوظ است. طراحی و توسعه اختصاصی سامانه خادمین.</p>
+            <div class="flex space-x-4 space-x-reverse text-sm">
+                <button onclick="openLoginModal()" class="hover:text-white transition">ورود مدیریت</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden modal">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative border border-slate-100">
+            <button onclick="closeLoginModal()" class="absolute top-6 left-6 text-slate-400 hover:text-slate-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="bg-heyat-100 text-heyat-700 w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-3 shadow-inner">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-800">ورود به پنل مدیریت</h3>
+                <p class="text-slate-500 text-sm mt-1">لطفاً نوع کاربری و رمز عبور خود را وارد نمایید</p>
+            </div>
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">نوع کاربری / دپارتمان</label>
+                    <select id="login-role" onchange="toggleSubAdminSelect()" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none transition bg-white">
+                        <option value="main">ادمین اصلی (مسئول کل)</option>
+                        <option value="sub">زیرمجموعه / دپارتمان تخصصی</option>
+                    </select>
+                </div>
+                <div id="sub-department-container" class="hidden">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">انتخاب واحد مربوطه</label>
+                    <select id="login-department" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none transition bg-white">
+                        <option value="رسانه و فضای مجازی">رسانه و فضای مجازی</option>
+                        <option value="آماد و پشتیبانی">آماد و پشتیبانی</option>
+                        <option value="امور مالی">امور مالی</option>
+                        <option value="نیروی انسانی">نیروی انسانی</option>
+                        <option value="تزیینات">تزیینات</option>
+                        <option value="فرهنگی و دکور">فرهنگی و دکور</option>
+                        <option value="خادم">خادم</option>
+                        <option value="انتظامات">انتظامات</option>
+                        <option value="تهیه غذا">تهیه غذا</option>
+                        <option value="نظافت">نظافت</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">رمز عبور</label>
+                    <input type="password" id="login-password" required placeholder="رمز عبور را وارد کنید" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none transition">
+                </div>
+                <button type="submit" class="w-full bg-heyat-700 hover:bg-heyat-800 text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-4">
+                    <i class="fa-solid fa-right-to-bracket ml-2"></i> ورود به پنل
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN ADMIN PANEL VIEW (Hidden by default) -->
+    <div id="main-admin-panel" class="hidden space-y-6">
+        <div class="bg-gradient-to-r from-heyat-900 to-heyat-800 text-white p-6 rounded-3xl shadow-lg flex flex-wrap justify-between items-center">
+            <div>
+                <span class="bg-amber-500 text-heyat-900 font-bold text-xs px-3 py-1 rounded-full uppercase">پنل مدیریت کل</span>
+                <h2 class="text-2xl font-bold mt-2">خوش آمدید، ادمین اصلی هیئت</h2>
+                <p class="text-slate-300 text-sm">مدیریت کامل درخواست‌ها، زیرمجموعه‌ها، گزارش‌ها و تنظیمات سایت</p>
+            </div>
+            <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl transition shadow flex items-center mt-4 sm:mt-0">
+                <i class="fa-solid fa-arrow-right-from-bracket ml-2"></i> خروج امن از پنل
+            </button>
+        </div>
+
+        <!-- Main Admin Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+            <button onclick="switchMainAdminTab('requests')" id="m-tab-req" class="px-5 py-2.5 rounded-xl font-bold bg-heyat-700 text-white shadow transition">تایید نهایی خادمین (<span id="badge-main-req">0</span>)</button>
+            <button onclick="switchMainAdminTab('reports')" id="m-tab-rep" class="px-5 py-2.5 rounded-xl font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">گزارش‌های واحدها (<span id="badge-main-rep">0</span>)</button>
+            <button onclick="switchMainAdminTab('analytics')" id="m-tab-ana" class="px-5 py-2.5 rounded-xl font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">نمودارهای آماری</button>
+            <button onclick="switchMainAdminTab('passwords')" id="m-tab-pas" class="px-5 py-2.5 rounded-xl font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">مدیریت رمزهای زیرمجموعه</button>
+            <button onclick="switchMainAdminTab('cms')" id="m-tab-cms" class="px-5 py-2.5 rounded-xl font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">مدیریت محتوای صفحه اصلی</button>
+            <button onclick="switchMainAdminTab('users')" id="m-tab-use" class="px-5 py-2.5 rounded-xl font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">مدیریت خادمان تایید شده</button>
+        </div>
+
+        <!-- Tab 1: Final Approval for Khadems -->
+        <div id="m-content-requests" class="space-y-4">
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">خادمانی که توسط زیرمجموعه‌ها تایید شده و نیازمند تایید نهایی ادمین اصلی هستند</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-sm">
+                                <th class="p-3 rounded-r-xl">عکس</th>
+                                <th class="p-3">نام و نام خانوادگی</th>
+                                <th class="p-3">کد ملی</th>
+                                <th class="p-3">شماره تماس</th>
+                                <th class="p-3">دپارتمان</th>
+                                <th class="p-3">وضعیت تایید زیرمجموعه</th>
+                                <th class="p-3 rounded-l-xl text-center">عملیات (تایید نهایی / رد)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="main-admin-requests-table" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Activity Reports Approval & Management -->
+        <div id="m-content-reports" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-slate-800">گزارش‌های ارسالی نیروهای انسانی (متنی و تصویری)</h3>
+                    <button onclick="openActivityReportModal()" class="bg-heyat-700 hover:bg-heyat-800 text-white text-sm font-bold px-4 py-2 rounded-xl transition">
+                        <i class="fa-solid fa-plus ml-1"></i> ثبت گزارش جدید (توسط ادمین اصلی)
+                    </button>
+                </div>
+                <div id="main-admin-reports-list" class="space-y-4">
+                    <!-- Populated -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Analytics & Charts -->
+        <div id="m-content-analytics" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Bar Chart -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">تعداد خادمان تایید شده به تفکیک دپارتمان (نمودار ستونی)</h3>
+                    <div class="h-80 flex items-center justify-center">
+                        <canvas id="deptBarChart"></canvas>
+                    </div>
+                </div>
+                <!-- Pie Chart -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">درصد توزیع خادمان در دپارتمان‌ها (نمودار دایره‌ای)</h3>
+                    <div class="h-80 flex items-center justify-center">
+                        <canvas id="deptPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Passwords Management -->
+        <div id="m-content-passwords" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-800 mb-2">مدیریت و مشاهده رمزهای عبور زیرمجموعه‌ها</h3>
+                <p class="text-slate-500 text-sm mb-6">در این بخش تمامی رمزهای عبور ۱۰ دپارتمان زیرمجموعه قابل مشاهده و ویرایش توسط ادمین اصلی است.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="passwords-grid">
+                    <!-- Populated -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: CMS / Homepage Settings -->
+        <div id="m-content-cms" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-md border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-800 mb-6">ویرایش متن‌ها و اطلاعات صفحه اصلی</h3>
+                <form onsubmit="saveCmsSettings(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">عنوان اصلی سایت (هدر)</label>
+                        <input type="text" id="cms-site-title" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">عنوان بزرگ صفحه اصلی (Hero Title)</label>
+                        <input type="text" id="cms-hero-title" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">توضیحات زیر عنوان اصلی</label>
+                        <textarea id="cms-hero-subtitle" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">متن بخش مناسبت‌های پیش رو</label>
+                        <textarea id="cms-events-content" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">متن مکان‌های ثبت‌نام حضوری</label>
+                        <textarea id="cms-locations-content" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none"></textarea>
+                    </div>
+                    <button type="submit" class="bg-heyat-700 hover:bg-heyat-800 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+                        <i class="fa-solid fa-floppy-disk ml-2"></i> ذخیره تغییرات صفحه اصلی
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 6: Approved Users & Word Download -->
+        <div id="m-content-users" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100">
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800">خادمان تایید شده نهایی</h3>
+                        <p class="text-slate-500 text-sm mt-1">لیست خادمانی که پس از تایید واحد و تایید نهایی ادمین اصلی جذب شده‌اند</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="downloadWordReport()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl transition shadow flex items-center text-sm">
+                            <i class="fa-solid fa-file-word ml-2"></i> دانلود گزارش فرم Word
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-sm">
+                                <th class="p-3 rounded-r-xl">عکس</th>
+                                <th class="p-3">نام و نام خانوادگی</th>
+                                <th class="p-3">کد ملی</th>
+                                <th class="p-3">شماره تماس</th>
+                                <th class="p-3">دپارتمان</th>
+                                <th class="p-3">تاریخ تایید نهایی</th>
+                                <th class="p-3 rounded-l-xl text-center">عملیات (حذف)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="final-approved-users-table" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUB-ADMIN PANEL VIEW (Hidden by default) -->
+    <div id="sub-admin-panel" class="hidden space-y-6">
+        <div class="bg-gradient-to-r from-heyat-800 to-heyat-900 text-white p-6 rounded-3xl shadow-lg flex flex-wrap justify-between items-center">
+            <div>
+                <span id="sub-admin-dept-badge" class="bg-amber-500 text-heyat-900 font-bold text-xs px-3 py-1 rounded-full uppercase">دپارتمان</span>
+                <h2 id="sub-admin-welcome-title" class="text-2xl font-bold mt-2">پنل مدیریت زیرمجموعه</h2>
+                <p class="text-slate-300 text-sm">بررسی و تایید اولیه درخواست‌های خادمین این واحد</p>
+            </div>
+            <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl transition shadow flex items-center mt-4 sm:mt-0">
+                <i class="fa-solid fa-arrow-right-from-bracket ml-2"></i> خروج امن از پنل
+            </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100">
+            <h3 class="text-xl font-bold text-slate-800 mb-4">درخواست‌های ثبت‌نام شده برای این واحد (نیازمند تایید اولیه)</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-sm">
+                            <th class="p-3 rounded-r-xl">عکس</th>
+                            <th class="p-3">نام و نام خانوادگی</th>
+                            <th class="p-3">کد ملی</th>
+                            <th class="p-3">شماره تماس</th>
+                            <th class="p-3">وضعیت فعلی</th>
+                            <th class="p-3 rounded-l-xl text-center">عملیات (تایید واحد / رد)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sub-admin-requests-table" class="divide-y divide-slate-100 text-sm">
+                        <!-- Populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Report Modal for Main Admin -->
+    <div id="activity-report-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden modal">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl relative border border-slate-100">
+            <button onclick="closeActivityReportModal()" class="absolute top-6 left-6 text-slate-400 hover:text-slate-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-xl font-bold text-slate-800 mb-4">ثبت گزارش فعالیت جدید (توسط ادمین اصلی)</h3>
+            <form onsubmit="handleActivityReportSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">عنوان گزارش</label>
+                    <input type="text" id="rep-title" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">زمان / تاریخ</label>
+                        <input type="text" id="rep-time" required placeholder="مثال: ۱۴۰۵/۰۹/۱۰ - عصر" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">تعداد افراد شرکت‌کننده</label>
+                        <input type="number" id="rep-count" required placeholder="مثال: ۲۵" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">مکان</label>
+                    <input type="text" id="rep-location" required placeholder="مثال: حسینیه مرکزی هیئت" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">شرح گزارش متنی</label>
+                    <textarea id="rep-text" rows="3" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-heyat-500 focus:outline-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">آپلود عکس گزارش</label>
+                    <input type="file" id="rep-photo" accept="image/*" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-heyat-50 file:text-heyat-700">
+                </div>
+                <button type="submit" class="w-full bg-heyat-700 hover:bg-heyat-800 text-white font-bold py-3.5 rounded-xl shadow transition">
+                    <i class="fa-solid fa-check ml-2"></i> ثبت و انتشار گزارش در صفحه اصلی
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Departments List
+        const departments = [
+            "رسانه و فضای مجازی", "آماد و پشتیبانی", "امور مالی", "نیروی انسانی", 
+            "تزیینات", "فرهنگی و دکور", "خادم", "انتظامات", "تهیه غذا", "نظافت"
+        ];
+
+        // Initial LocalStorage Data Structure
+        let db = JSON.parse(localStorage.getItem('heyat_db')) || {
+            passwords: {
+                "رسانه و فضای مجازی": "1234",
+                "آماد و پشتیبانی": "1234",
+                "امور مالی": "1234",
+                "نیروی انسانی": "1234",
+                "تزیینات": "1234",
+                "فرهنگی و دکور": "1234",
+                "خادم": "1234",
+                "انتظامات": "1234",
+                "تهیه غذا": "1234",
+                "نظافت": "1234"
+            },
+            mainAdminPassword: "1234",
+            cms: {
+                siteTitle: "هیئت صاحب‌الزمان (عج)",
+                heroTitle: "به جمع خادمان هیئت صاحب‌الزمان (عج) بپیوندید",
+                heroSubtitle: "با افتخار آماده خدمت‌گزاری به ساحت مقدس اهل بیت علیهم‌السلام در بخش‌های مختلف هستیم. فرم زیر را تکمیل نمایید تا پس از بررسی، افتخار هم‌کوشی با شما را داشته باشیم.",
+                eventsContent: "• مراسم پرفیض دعای ندبه جمعه آینده ساعت ۷ صبح در حسینیه مرکزی\n• اجتماع بزرگ عزاداران در روز شهادت حضرت ولی عصر (عج)",
+                locationsContent: "۱. دفتر مرکزی هیئت: خیابان شهدا، کوچه ۱۰، پلاک ۵ (همه‌روزه از ساعت ۱۶ الی ۲۰)\n۲. غرفه فرهنگی مسجد جامع شهر در ساعات اقامه نماز جماعت"
+            },
+            khadems: [
+                { id: 1, name: "علی رضایی", nationalId: "0011223344", phone: "09121111111", dept: "رسانه و فضای مجازی", photo: "https://placehold.co/150x200/c53030/ffffff?text=Khadem", status: "approved_final", date: "۱۴۰۵/۰۹/۰۱" },
+                { id: 2, name: "محمد حسینی", nationalId: "0022334455", phone: "09122222222", dept: "انتظامات", photo: "https://placehold.co/150x200/c53030/ffffff?text=Khadem", status: "approved_sub", date: "۱۴۰۵/۰۹/۰۲" },
+                { id: 3, name: "حسن اکبری", nationalId: "0033445566", phone: "09123333333", dept: "تهیه غذا", photo: "https://placehold.co/150x200/c53030/ffffff?text=Khadem", status: "pending", date: "۱۴۰۵/۰۹/۰۳" }
+            ],
+            reports: [
+                { id: 1, title: "گزارش آماده‌سازی حسینیه برای مراسم هفتگی", time: "۱۴۰۵/۰۹/۰۱ - عصر", count: 30, location: "حسینیه مرکزی", text: "آماده‌سازی سیستم صوتی، فرش‌کردن شبستان و تزیینات بیرونی با همکاری خادمان واحد.", photo: "https://placehold.co/600x400/c53030/ffffff?text=Report" }
+            ]
+        };
+
+        function saveDb() {
+            localStorage.setItem('heyat_db', JSON.stringify(db));
+        }
+
+        let currentSession = null; // { role: 'main' | 'sub', dept: string | null }
+        let chartsInstance = { bar: null, pie: null };
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl shadow-xl text-white text-sm flex items-center space-x-3 space-x-reverse transition transform translate-y-2 opacity-0 ${type === 'success' ? 'bg-emerald-600' : 'bg-red-600'}`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'} text-lg"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 50);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Live Clock & Jalali Date Simulation
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('live-clock-display').innerText = now.toLocaleTimeString('fa-IR');
+            // Simplified Jalali presentation format matching requirements
+            document.getElementById('jalali-date-display').innerText = "۱۴۰۵/۰۹/۰۷ (شنبه)";
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // Initialize CMS contents on UI
+        function renderCmsToUI() {
+            document.getElementById('header-site-title').innerText = db.cms.siteTitle;
+            document.getElementById('footer-site-title').innerText = db.cms.siteTitle;
+            document.getElementById('home-hero-title').innerText = db.cms.heroTitle;
+            document.getElementById('home-hero-subtitle').innerText = db.cms.heroSubtitle;
+            document.getElementById('home-events-content').innerHTML = db.cms.eventsContent.split('\n').map(line => `<p>${line}</p>`).join('');
+            document.getElementById('home-locations-content').innerHTML = db.cms.locationsContent.split('\n').map(line => `<p>${line}</p>`).join('');
+            
+            // Populate CMS form values
+            document.getElementById('cms-site-title').value = db.cms.siteTitle;
+            document.getElementById('cms-hero-title').value = db.cms.heroTitle;
+            document.getElementById('cms-hero-subtitle').value = db.cms.heroSubtitle;
+            document.getElementById('cms-events-content').value = db.cms.eventsContent;
+            document.getElementById('cms-locations-content').value = db.cms.locationsContent;
+        }
+
+        // Photo Preview for Registration
+        function previewPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('reg-photo-preview');
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    document.getElementById('photo-placeholder-text').classList.add('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Public Tabs Switcher
+        function switchPublicTab(tab) {
+            const regTab = document.getElementById('pub-tab-register');
+            const repTab = document.getElementById('pub-tab-reports');
+            const regContent = document.getElementById('public-tab-register-content');
+            const repContent = document.getElementById('public-tab-reports-content');
+
+            if (tab === 'register') {
+                regTab.className = "py-3 px-6 font-bold border-b-2 border-heyat-600 text-heyat-600 transition";
+                repTab.className = "py-3 px-6 font-semibold text-slate-500 hover:text-slate-800 transition";
+                regContent.classList.remove('hidden');
+                repContent.classList.add('hidden');
+            } else {
+                repTab.className = "py-3 px-6 font-bold border-b-2 border-heyat-600 text-heyat-600 transition";
+                regTab.className = "py-3 px-6 font-semibold text-slate-500 hover:text-slate-800 transition";
+                repContent.classList.remove('hidden');
+                regContent.classList.add('hidden');
+                renderPublicApprovedReports();
+            }
+        }
+
+        // Handle Registration Submit
+        function handleRegistrationSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-fullname').value;
+            const nationalId = document.getElementById('reg-nationalid').value;
+            const phone = document.getElementById('reg-phone').value;
+            const dept = document.getElementById('reg-department').value;
+            const photoEl = document.getElementById('reg-photo-preview');
+            const photo = photoEl.src || "https://placehold.co/150x200/c53030/ffffff?text=Khadem";
+
+            if (nationalId.length !== 10) {
+                showToast("کد ملی باید ۱۰ رقم باشد.", "error");
+                return;
+            }
+
+            const newKhadem = {
+                id: Date.now(),
+                name, nationalId, phone, dept, photo,
+                status: 'pending', // pending -> approved_sub -> approved_final
+                date: '۱۴۰۵/۰۹/۰۷'
+            };
+
+            db.khadems.push(newKhadem);
+            saveDb();
+            showToast("درخواست شما با موفقیت ثبت شد و به دپارتمان مربوطه ارسال گردید.");
+            document.getElementById('khadem-registration-form').reset();
+            photoEl.classList.add('hidden');
+            document.getElementById('photo-placeholder-text').classList.remove('hidden');
+        }
+
+        // Render Public Approved Reports
+        function renderPublicApprovedReports() {
+            const container = document.getElementById('public-approved-reports-container');
+            if (db.reports.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 col-span-2 text-center py-8">هنوز گزارشی تایید و منتشر نشده است.</p>`;
+                return;
+            }
+            container.innerHTML = db.reports.map(r => `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between space-y-4">
+                    ${r.photo ? `<img src="${r.photo}" class="w-full h-48 object-cover rounded-xl shadow-inner">` : ''}
+                    <div>
+                        <div class="flex justify-between items-center text-xs text-heyat-700 font-semibold mb-2">
+                            <span><i class="fa-regular fa-clock ml-1"></i> ${r.time}</span>
+                            <span><i class="fa-solid fa-users ml-1"></i> ${r.count} نفر</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-800">${r.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot ml-1"></i> مکان: ${r.location}</p>
+                        <p class="text-slate-600 text-sm mt-3 leading-relaxed">${r.text}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Login Modal Controls
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+        function toggleSubAdminSelect() {
+            const role = document.getElementById('login-role').value;
+            const subContainer = document.getElementById('sub-department-container');
+            if (role === 'sub') {
+                subContainer.classList.remove('hidden');
+            } else {
+                subContainer.classList.add('hidden');
+            }
+        }
+
+        // Handle Admin Login
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const pass = document.getElementById('login-password').value;
+
+            if (role === 'main') {
+                if (pass === db.mainAdminPassword) {
+                    currentSession = { role: 'main', dept: null };
+                    closeLoginModal();
+                    showToast("ورود موفق به پنل ادمین اصلی");
+                    renderMainAdminPanel();
+                } else {
+                    showToast("رمز عبور ادمین اصلی اشتباه است (پیش‌فرض: 1234)", "error");
+                }
+            } else {
+                const dept = document.getElementById('login-department').value;
+                const correctPass = db.passwords[dept] || "1234";
+                if (pass === correctPass) {
+                    currentSession = { role: 'sub', dept: dept };
+                    closeLoginModal();
+                    showToast(`ورود موفق به پنل واحد ${dept}`);
+                    renderSubAdminPanel();
+                } else {
+                    showToast("رمز عبور دپارتمان اشتباه است", "error");
+                }
+            }
+        }
+
+        // Logout
+        function logoutAdmin() {
+            currentSession = null;
+            document.getElementById('main-admin-panel').classList.add('hidden');
+            document.getElementById('sub-admin-panel').classList.add('hidden');
+            document.getElementById('public-home-view').classList.remove('hidden');
+            showToast("با موفقیت از حساب کاربری خارج شدید.");
+        }
+
+        // ================= MAIN ADMIN PANEL LOGIC =================
+        function renderMainAdminPanel() {
+            document.getElementById('public-home-view').classList.add('hidden');
+            document.getElementById('sub-admin-panel').classList.add('hidden');
+            document.getElementById('main-admin-panel').classList.remove('hidden');
+            
+            renderMainRequestsTable();
+            renderMainReportsList();
+            renderPasswordsGrid();
+            renderFinalApprovedUsersTable();
+            updateBadges();
+        }
+
+        function switchMainAdminTab(tab) {
+            const tabs = ['requests', 'reports', 'analytics', 'passwords', 'cms', 'users'];
+            tabs.forEach(t => {
+                document.getElementById(`m-content-${t}`).classList.add('hidden');
+                document.getElementById(`m-tab-${t[0] === 'r' && t === 'reports' ? 'rep' : t[0] === 'r' ? 'req' : t[0] === 'a' ? 'ana' : t[0] === 'p' ? 'pas' : t[0] === 'c' ? 'cms' : 'use'}`).className = "px-5 py-2.5 rounded-xl font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition";
+            });
+
+            document.getElementById(`m-content-${tab}`).classList.remove('hidden');
+            const activeTabBtnId = tab === 'requests' ? 'm-tab-req' : tab === 'reports' ? 'm-tab-rep' : tab === 'analytics' ? 'm-tab-ana' : tab === 'passwords' ? 'm-tab-pas' : tab === 'cms' ? 'm-tab-cms' : 'm-tab-use';
+            document.getElementById(activeTabBtnId).className = "px-5 py-2.5 rounded-xl font-bold bg-heyat-700 text-white shadow transition";
+
+            if (tab === 'analytics') {
+                renderCharts();
+            }
+        }
+
+        function updateBadges() {
+            const pendingForMain = db.khadems.filter(k => k.status === 'approved_sub').length;
+            document.getElementById('badge-main-req').innerText = pendingForMain;
+            document.getElementById('badge-main-rep').innerText = db.reports.length;
+        }
+
+        function renderMainRequestsTable() {
+            const tbody = document.getElementById('main-admin-requests-table');
+            const pending = db.khadems.filter(k => k.status === 'approved_sub');
+            if (pending.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">درخواستی که منتظر تایید نهایی باشد وجود ندارد.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = pending.map(k => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3"><img src="${k.photo}" class="w-10 h-12 object-cover rounded-lg shadow-sm"></td>
+                    <td class="p-3 font-bold text-slate-800">${k.name}</td>
+                    <td class="p-3 font-mono">${k.nationalId}</td>
+                    <td class="p-3 font-mono">${k.phone}</td>
+                    <td class="p-3"><span class="bg-heyat-50 text-heyat-700 px-3 py-1 rounded-lg text-xs font-semibold">${k.dept}</span></td>
+                    <td class="p-3"><span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-lg text-xs font-semibold">تایید واحد (آماده تایید نهایی)</span></td>
+                    <td class="p-3 text-center space-x-2 space-x-reverse">
+                        <button onclick="approveFinalKhadem(${k.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">تایید نهایی</button>
+                        <button onclick="rejectKhadem(${k.id})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">رد</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function approveFinalKhadem(id) {
+            const k = db.khadems.find(item => item.id === id);
+            if (k) {
+                k.status = 'approved_final';
+                saveDb();
+                showToast(`خادم ${k.name} با موفقیت تایید نهایی شد.`);
+                renderMainRequestsTable();
+                renderFinalApprovedUsersTable();
+                updateBadges();
+            }
+        }
+
+        function rejectKhadem(id) {
+            db.khadems = db.khadems.filter(item => item.id !== id);
+            saveDb();
+            showToast("درخواست خادم رد و حذف شد.", "error");
+            renderMainRequestsTable();
+            renderSubRequestsTable();
+            updateBadges();
+        }
+
+        function renderFinalApprovedUsersTable() {
+            const tbody = document.getElementById('final-approved-users-table');
+            const approved = db.khadems.filter(k => k.status === 'approved_final');
+            if (approved.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">خادم تایید شده‌ای ثبت نشده است.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = approved.map(k => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3"><img src="${k.photo}" class="w-10 h-12 object-cover rounded-lg shadow-sm"></td>
+                    <td class="p-3 font-bold text-slate-800">${k.name}</td>
+                    <td class="p-3 font-mono">${k.nationalId}</td>
+                    <td class="p-3 font-mono">${k.phone}</td>
+                    <td class="p-3"><span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-lg text-xs font-semibold">${k.dept}</span></td>
+                    <td class="p-3 text-slate-500">${k.date}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteKhadem(${k.id})" class="bg-red-100 text-red-600 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">حذف کاربر</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteKhadem(id) {
+            if (confirm("آیا از حذف این کاربر اطمینان دارید؟")) {
+                db.khadems = db.khadems.filter(item => item.id !== id);
+                saveDb();
+                showToast("کاربر با موفقیت حذف شد.");
+                renderFinalApprovedUsersTable();
+                updateBadges();
+            }
+        }
+
+        // Passwords Grid Management
+        function renderPasswordsGrid() {
+            const grid = document.getElementById('passwords-grid');
+            grid.innerHTML = departments.map(dept => `
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <h4 class="font-bold text-slate-800 text-sm">${dept}</h4>
+                    <div>
+                        <label class="block text-xs text-slate-500 mb-1">رمز عبور فعلی:</label>
+                        <div class="flex space-x-2 space-x-reverse">
+                            <input type="text" id="pass-input-${dept}" value="${db.passwords[dept] || '1234'}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-heyat-500">
+                            <button onclick="updateDepartmentPassword('${dept}')" class="bg-heyat-700 hover:bg-heyat-800 text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow">ثبت</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDepartmentPassword(dept) {
+            const newPass = document.getElementById(`pass-input-${dept}`).value;
+            if (!newPass) {
+                showToast("رمز عبور نمی‌تواند خالی باشد.", "error");
+                return;
+            }
+            db.passwords[dept] = newPass;
+            saveDb();
+            showToast(`رمز عبور واحد ${dept} با موفقیت ویرایش شد.`);
+        }
+
+        // CMS Save
+        function saveCmsSettings(e) {
+            e.preventDefault();
+            db.cms.siteTitle = document.getElementById('cms-site-title').value;
+            db.cms.heroTitle = document.getElementById('cms-hero-title').value;
+            db.cms.heroSubtitle = document.getElementById('cms-hero-subtitle').value;
+            db.cms.eventsContent = document.getElementById('cms-events-content').value;
+            db.cms.locationsContent = document.getElementById('cms-locations-content').value;
+            saveDb();
+            renderCmsToUI();
+            showToast("تغییرات صفحه اصلی با موفقیت ذخیره و اعمال شد.");
+        }
+
+        // Activity Reports Management for Main Admin
+        function renderMainReportsList() {
+            const container = document.getElementById('main-admin-reports-list');
+            if (db.reports.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-6">گزارشی ثبت نشده است.</p>`;
+                return;
+            }
+            container.innerHTML = db.reports.map(r => `
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        ${r.photo ? `<img src="${r.photo}" class="w-20 h-20 object-cover rounded-xl shadow-inner">` : ''}
+                        <div>
+                            <h4 class="font-bold text-slate-800">${r.title}</h4>
+                            <p class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-clock ml-1"></i> ${r.time} | <i class="fa-solid fa-location-dot ml-1"></i> ${r.location} | <i class="fa-solid fa-users ml-1"></i> ${r.count} نفر</p>
+                            <p class="text-slate-600 text-sm mt-2">${r.text}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteActivityReport(${r.id})" class="bg-red-100 text-red-600 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">حذف گزارش</button>
+                </div>
+            `).join('');
+        }
+
+        function openActivityReportModal() {
+            document.getElementById('activity-report-modal').classList.remove('hidden');
+        }
+        function closeActivityReportModal() {
+            document.getElementById('activity-report-modal').classList.add('hidden');
+        }
+
+        function handleActivityReportSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('rep-title').value;
+            const time = document.getElementById('rep-time').value;
+            const count = document.getElementById('rep-count').value;
+            const location = document.getElementById('rep-location').value;
+            const text = document.getElementById('rep-text').value;
+            const fileInput = document.getElementById('rep-photo');
+            
+            let photo = "https://placehold.co/600x400/c53030/ffffff?text=Report";
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    saveNewReport(title, time, count, location, text, e.target.result);
+                }
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                saveNewReport(title, time, count, location, text, photo);
+            }
+        }
+
+        function saveNewReport(title, time, count, location, text, photo) {
+            const newRep = { id: Date.now(), title, time, count, location, text, photo };
+            db.reports.push(newRep);
+            saveDb();
+            closeActivityReportModal();
+            showToast("گزارش جدید با موفقیت ثبت و در صفحه اصلی منتشر شد.");
+            renderMainReportsList();
+            updateBadges();
+        }
+
+        function deleteActivityReport(id) {
+            db.reports = db.reports.filter(r => r.id !== id);
+            saveDb();
+            showToast("گزارش مورد نظر حذف شد.");
+            renderMainReportsList();
+            updateBadges();
+        }
+
+        // Charts Render
+        function renderCharts() {
+            const deptCounts = {};
+            departments.forEach(d => deptCounts[d] = 0);
+            db.khadems.filter(k => k.status === 'approved_final').forEach(k => {
+                if (deptCounts[k.dept] !== undefined) deptCounts[k.dept]++;
+            });
+
+            const labels = departments;
+            const dataValues = labels.map(d => deptCounts[d]);
+
+            if (chartsInstance.bar) chartsInstance.bar.destroy();
+            if (chartsInstance.pie) chartsInstance.pie.destroy();
+
+            const barCtx = document.getElementById('deptBarChart').getContext('2d');
+            chartsInstance.bar = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'تعداد خادمان تایید شده',
+                        data: dataValues,
+                        backgroundColor: '#c53030',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const pieCtx = document.getElementById('deptPieChart').getContext('2d');
+            chartsInstance.pie = new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: [
+                            '#c53030', '#dd6b20', '#d69e2e', '#38a169', 
+                            '#319795', '#3182ce', '#5a67d8', '#805ad5', '#d53f8c', '#718096'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Word Download Simulation
+        function downloadWordReport() {
+            const approved = db.khadems.filter(k => k.status === 'approved_final');
+            let content = `<html><head><meta charset="UTF-8"><title>گزارش خادمان هیئت صاحب‌الزمان</title></head><body dir="rtl" style="font-family:Vazirmatn,Tahoma;">`;
+            content += `<h1 style="text-align:center;color:#c53030;">گزارش رسمی خادمان تایید شده هیئت صاحب‌الزمان (عج)</h1>`;
+            content += `<p style="text-align:center;">تاریخ استخراج گزارش: ۱۴۰۵/۰۹/۰۷</p><hr/>`;
+            content += `<table border="1" cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;text-align:right;">`;
+            content += `<tr style="background:#fbe8e6;"><th>ردیف</th><th>نام و نام خانوادگی</th><th>کد ملی</th><th>شماره تماس</th><th>دپارتمان</th><th>تاریخ تایید</th></tr>`;
+            
+            approved.forEach((k, idx) => {
+                content += `<tr><td>${idx+1}</td><td>${k.name}</td><td>${k.nationalId}</td><td>${k.phone}</td><td>${k.dept}</td><td>${k.date}</td></tr>`;
+            });
+            content += `</table></body></html>`;
+
+            const blob = new Blob(['\ufeff' + content], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Heyat_Khadems_Report.doc';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("فایل گزارش Word با موفقیت دانلود شد.");
+        }
+
+
+        // ================= SUB-ADMIN PANEL LOGIC =================
+        function renderSubAdminPanel() {
+            document.getElementById('public-home-view').classList.add('hidden');
+            document.getElementById('main-admin-panel').classList.add('hidden');
+            document.getElementById('sub-admin-panel').classList.remove('hidden');
+
+            document.getElementById('sub-admin-dept-badge').innerText = `دپارتمان: ${currentSession.dept}`;
+            document.getElementById('sub-admin-welcome-title').innerText = `مدیریت خادمان واحد ${currentSession.dept}`;
+            renderSubRequestsTable();
+        }
+
+        function renderSubRequestsTable() {
+            const tbody = document.getElementById('sub-admin-requests-table');
+            const deptKhadems = db.khadems.filter(k => k.dept === currentSession.dept && k.status === 'pending');
+            if (deptKhadems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">درخواست جدیدی برای این واحد ثبت نشده است.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = deptKhadems.map(k => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3"><img src="${k.photo}" class="w-10 h-12 object-cover rounded-lg shadow-sm"></td>
+                    <td class="p-3 font-bold text-slate-800">${k.name}</td>
+                    <td class="p-3 font-mono">${k.nationalId}</td>
+                    <td class="p-3 font-mono">${k.phone}</td>
+                    <td class="p-3"><span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-lg text-xs font-semibold">در انتظار تایید واحد</span></td>
+                    <td class="p-3 text-center space-x-2 space-x-reverse">
+                        <button onclick="approveSubKhadem(${k.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">تایید اولیه</button>
+                        <button onclick="rejectKhadem(${k.id})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">رد</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function approveSubKhadem(id) {
+            const k = db.khadems.find(item => item.id === id);
+            if (k) {
+                k.status = 'approved_sub';
+                saveDb();
+                showToast(`درخواست خادم ${k.name} توسط واحد تایید و به ادمین اصلی ارجاع شد.`);
+                renderSubRequestsTable();
+            }
+        }
+
+        // Initial setup on window load
+        window.onload = function() {
+            renderCmsToUI();
+        }
+    </script>
+</body>
+</html>
